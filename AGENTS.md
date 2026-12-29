@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Buenas prácticas del proyecto
+
+Todo cambio en el frontend sigue la skill `.agents/skills/vercel-react-best-practices` (empezando por las reglas de mayor impacto: cascadas de carga, tamaño del bundle y rendimiento en el servidor). Antes de escribir o revisar código de React o Next.js, consulta `SKILL.md` y la regla correspondiente en `rules/`.

@@ -1,26 +1,323 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Paleta de NovaClass: fondo gris suave, tarjetas blancas con sombra ligera y el color
+ * principal que elige el administrador.
+ * Los componentes usan solo estos tokens semánticos (bg-surface, text-muted, bg-primary...),
+ * así que cambiar el diseño más adelante es editar este archivo y nada más.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    --background: #eef1f6;
+    --surface: #ffffff;
+    --surface-muted: #f3f5f9;
+    --foreground: #0f172a; /* slate-900 */
+    --muted: #475569; /* slate-600 */
+    --border: #e3e7ee;
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -12px rgb(15 23 42 / 0.12);
+    --primary: #2563eb; /* blue-600 */
+    --primary-hover: #1d4ed8; /* blue-700 */
+    --primary-foreground: #ffffff;
+    --primary-soft: #dbeafe; /* blue-100 */
+    --primary-soft-foreground: #1e40af; /* blue-800 */
+    color-scheme: light;
+}
+
+/* El tema oscuro lo controla la clase `dark` en <html> (ver lib/services/theme.service.ts). */
+.dark {
+    --background: #020617; /* slate-950 */
+    --surface: #0f172a; /* slate-900 */
+    --surface-muted: #1e293b; /* slate-800 */
+    --foreground: #f1f5f9; /* slate-100 */
+    --muted: #94a3b8; /* slate-400 */
+    --border: #1e293b; /* slate-800 */
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --primary: #2563eb; /* blue-600 */
+    --primary-hover: #3b82f6; /* blue-500 */
+    --primary-foreground: #ffffff;
+    --primary-soft: #172554; /* blue-950 */
+    --primary-soft-foreground: #93c5fd; /* blue-300 */
+    color-scheme: dark;
+}
+
+/*
+ * Color principal elegido por el administrador (atributo data-color en <html>, o en un
+ * contenedor para la vista previa del administrador).
+ */
+[data-color="azul"] {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --primary-soft-foreground: #1e40af;
+}
+[data-color="azul"].dark,
+.dark [data-color="azul"] {
+    --primary-hover: #3b82f6;
+    --primary-soft: #172554;
+    --primary-soft-foreground: #93c5fd;
+}
+/* Cada paleta deja texto blanco legible sobre --primary. */
+[data-color="indigo"] {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #e0e7ff;
+    --primary-soft-foreground: #3730a3;
+}
+[data-color="indigo"].dark,
+.dark [data-color="indigo"] {
+    --primary-hover: #6366f1;
+    --primary-soft: #1e1b4b;
+    --primary-soft-foreground: #a5b4fc;
+}
+[data-color="violeta"] {
+    --primary: #7c3aed;
+    --primary-hover: #6d28d9;
+    --primary-soft: #ede9fe;
+    --primary-soft-foreground: #5b21b6;
+}
+[data-color="violeta"].dark,
+.dark [data-color="violeta"] {
+    --primary-hover: #8b5cf6;
+    --primary-soft: #2e1065;
+    --primary-soft-foreground: #c4b5fd;
+}
+[data-color="turquesa"] {
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-soft: #ccfbf1;
+    --primary-soft-foreground: #115e59;
+}
+[data-color="turquesa"].dark,
+.dark [data-color="turquesa"] {
+    --primary-hover: #0d9488;
+    --primary-soft: #042f2e;
+    --primary-soft-foreground: #5eead4;
+}
+[data-color="esmeralda"] {
+    --primary: #047857;
+    --primary-hover: #065f46;
+    --primary-soft: #d1fae5;
+    --primary-soft-foreground: #065f46;
+}
+[data-color="esmeralda"].dark,
+.dark [data-color="esmeralda"] {
+    --primary-hover: #059669;
+    --primary-soft: #022c22;
+    --primary-soft-foreground: #6ee7b7;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-soft: var(--primary-soft);
+    --color-primary-soft-foreground: var(--primary-soft-foreground);
+    --shadow-card: var(--shadow-card);
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Animaciones de entrada (solo opacity/transform, usar con motion-safe:). */
+@theme {
+    --animate-fade-down: fade-down 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-fade-up: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-dropdown-in: dropdown-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-slide-in-left: slide-in-left 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-slide-out-left: slide-out-left 220ms cubic-bezier(0.4, 0, 1, 1) both;
+    --animate-fade-in: fade-in 220ms ease-out both;
+    --animate-fade-out: fade-out 220ms ease-in both;
+
+    @keyframes fade-down {
+        from {
+            opacity: 0;
+            transform: translateY(-24px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slide-out-left {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-100%);
+        }
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes fade-out {
+        to {
+            opacity: 0;
+        }
+    }
+
+    @keyframes slide-in-left {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes dropdown-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    /* Un brillo muy suave del color principal arriba a la derecha, como guía visual. */
+    background:
+        radial-gradient(70rem 40rem at 100% -10%, color-mix(in srgb, var(--primary-soft) 75%, transparent), transparent 65%),
+        radial-gradient(50rem 30rem at -10% 110%, color-mix(in srgb, var(--primary-soft) 40%, transparent), transparent 60%),
+        var(--background);
+    background-attachment: fixed;
+    color: var(--foreground);
+}
+
+/* Certificado: una hoja A4 horizontal, sin márgenes del navegador. */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 0;
+    }
+    html,
+    body {
+        background: #fff !important;
+    }
+    .certificate {
+        width: 297mm;
+        height: 210mm;
+        min-width: 0;
+        aspect-ratio: auto;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+
+/* Avisos (toasts): bajan con un pequeño rebote, salen hacia arriba y una barra marca el tiempo restante. */
+@keyframes toast-in {
+    0% {
+        opacity: 0;
+        transform: translateY(-18px) scale(0.94);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.01);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+@keyframes toast-out {
+    to {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.96);
+    }
+}
+@keyframes toast-timer {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+.toast-enter {
+    animation: toast-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.toast-leave {
+    animation: toast-out 220ms ease-in both;
+}
+.toast-timer {
+    transform-origin: left;
+    animation: toast-timer linear forwards;
+}
+.toast-paused .toast-timer {
+    animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+    .toast-enter,
+    .toast-leave {
+        animation: none;
+    }
+}
+
+/*
+ * Menú lateral de escritorio: se oculta deslizándose a la izquierda mientras el contenido
+ * ocupa el espacio. `data-sidebar="collapsed"` en <html> lo pone sidebar.service.ts.
+ */
+@media (min-width: 64rem) {
+    .platform-shell {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        transition: grid-template-columns 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .platform-aside {
+        overflow: hidden;
+        transition: border-color 320ms;
+    }
+    .platform-aside-inner {
+        transition:
+            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 220ms ease,
+            visibility 0s;
+    }
+    html[data-sidebar="collapsed"] .platform-shell {
+        grid-template-columns: 0rem minmax(0, 1fr);
+    }
+    html[data-sidebar="collapsed"] .platform-aside {
+        border-color: transparent;
+    }
+    /* Oculto también para el teclado y los lectores de pantalla, después de la animación. */
+    html[data-sidebar="collapsed"] .platform-aside-inner {
+        transform: translateX(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 220ms ease,
+            visibility 0s 320ms;
+    }
+    html[data-sidebar="collapsed"] .topbar-logo {
+        display: block;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .platform-shell,
+    .platform-aside-inner {
+        transition: none !important;
+    }
 }
