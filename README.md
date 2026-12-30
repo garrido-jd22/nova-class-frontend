@@ -29,6 +29,7 @@ Abre [http://localhost:3000](http://localhost:3000).
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL del backend vista desde el navegador. En Vercel: `/api`. |
 | `BACKEND_URL` | `https://novaclass-api.onrender.com` | Solo producción. Destino del reenvío `/api/*` (`next.config.ts`) y URL que usa el servidor de Next (`SERVER_API_URL`). |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` | Opcional. ID de cliente OAuth (Aplicación web) de Google. Si está, el inicio de sesión y el registro muestran el botón de Google. Debe ser el mismo que `GOOGLE_CLIENT_ID` del backend. Al cambiarlo hay que volver a desplegar. |
 
 ## Despliegue en Vercel
 

@@ -6,6 +6,7 @@ import Button from "@/components/ui/button";
 import FormField from "@/components/ui/form-field";
 import PasswordStrength from "@/components/ui/password-strength";
 import { useRegisterForm } from "@/hooks/use-register-form";
+import GoogleSignIn from "./google-sign-in";
 import OtpForm from "./otp-form";
 
 const ACCOUNT_TYPES = [
@@ -59,6 +60,7 @@ export default function RegisterForm() {
                     ))}
                 </div>
             </fieldset>
+            <GoogleSignIn mode="signup" accountType={accountType} onSuccess={form.finish} />
             <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                     label="Nombres"

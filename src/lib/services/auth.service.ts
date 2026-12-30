@@ -7,6 +7,7 @@ import type {
     SessionResponse,
 } from "@/interfaces/user.interface";
 import { apiRequest } from "@/lib/services/api.service";
+import type { AccountType } from "@/types/user.types";
 
 const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 
@@ -43,6 +44,18 @@ export function confirmRegistration(registrationId: string, code: string): Promi
 
 export function resendRegistrationCode(registrationId: string): Promise<OtpResendResponse> {
     return apiRequest<OtpResendResponse>("/autenticacion/registro/reenviar", post({ id_registro: registrationId }), false);
+}
+
+/**
+ * Inicia sesión (o crea la cuenta) con la credencial que entrega el botón de Google.
+ * El tipo de cuenta solo se usa si la persona todavía no tiene cuenta.
+ */
+export function loginWithGoogle(credential: string, accountType?: AccountType): Promise<SessionResponse> {
+    return apiRequest<SessionResponse>(
+        "/autenticacion/google",
+        post({ credencial: credential, ...(accountType ? { tipo_cuenta: accountType } : {}) }),
+        false
+    );
 }
 
 export function logout(): Promise<void> {
