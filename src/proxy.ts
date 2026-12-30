@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { API_PREFIX, API_URL } from "@/config/api";
+import { API_PREFIX, SERVER_API_URL } from "@/config/api";
 import { AUTH_ROUTES, NEXT_PARAM, PROTECTED_PREFIXES, ROUTES } from "@/config/routes";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/config/session";
 
@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
 /** Pide tokens nuevos al backend y los aplica a la petición actual y a la respuesta. */
 async function renewSession(request: NextRequest, refreshToken: string): Promise<NextResponse | null> {
     try {
-        const backend = await fetch(`${API_URL}${API_PREFIX}/autenticacion/renovar`, {
+        const backend = await fetch(`${SERVER_API_URL}${API_PREFIX}/autenticacion/renovar`, {
             method: "POST",
             headers: { Cookie: `${REFRESH_COOKIE}=${refreshToken}` },
             cache: "no-store",

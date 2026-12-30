@@ -7,6 +7,34 @@ export interface LessonResource {
     url: string;
 }
 
+export type LessonFileType = "material" | "video";
+
+/** Material PDF o video subido a la lección. La URL para verlo se pide aparte porque vence. */
+export interface LessonFile {
+    id: string;
+    tipo: LessonFileType;
+    titulo: string;
+    nombre_original: string;
+    tipo_mime: string;
+    tamano_bytes: number;
+}
+
+/** Datos para subir el archivo directo al almacenamiento (R2 en producción). */
+export interface UploadTicket {
+    archivo_id: string;
+    url_subida: string;
+    metodo: "PUT";
+    cabeceras: Record<string, string>;
+    expira_en: string;
+}
+
+/** URL temporal y firmada para ver o descargar un archivo privado. */
+export interface SignedFileUrl {
+    url: string;
+    tipo_mime: string;
+    expira_en: string;
+}
+
 export interface Lesson {
     id: string;
     modulo_id: string;
@@ -18,6 +46,7 @@ export interface Lesson {
     duracion_minutos: number | null;
     orden: number;
     recursos: LessonResource[];
+    archivos: LessonFile[];
     tiene_cuestionario: boolean;
     /** Examen escrito: la entrega debe llevar al menos un archivo. */
     adjuntos_obligatorios: boolean;

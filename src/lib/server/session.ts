@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { API_PREFIX, API_URL } from "@/config/api";
+import { API_PREFIX, SERVER_API_URL } from "@/config/api";
 import { ROUTES } from "@/config/routes";
 import { ACCESS_COOKIE } from "@/config/session";
 import type { User } from "@/interfaces/user.interface";
@@ -18,7 +18,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     if (!token) return null;
 
     try {
-        const response = await fetch(`${API_URL}${API_PREFIX}/cuenta/yo`, {
+        const response = await fetch(`${SERVER_API_URL}${API_PREFIX}/cuenta/yo`, {
             headers: { Cookie: `${ACCESS_COOKIE}=${token}` },
             cache: "no-store",
         });

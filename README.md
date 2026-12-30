@@ -27,7 +27,12 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 | Variable | Ejemplo | Uso |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL del backend FastAPI. |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL del backend vista desde el navegador. En Vercel: `/api`. |
+| `BACKEND_URL` | `https://novaclass-api.onrender.com` | Solo producción. Destino del reenvío `/api/*` (`next.config.ts`) y URL que usa el servidor de Next (`SERVER_API_URL`). |
+
+## Despliegue en Vercel
+
+Con `NEXT_PUBLIC_API_URL=/api` y `BACKEND_URL` apuntando a Render, el navegador solo habla con el dominio de Vercel y Vercel reenvía `/api/*` al backend: las cookies httpOnly de sesión funcionan sin configurar dominios. El código de servidor (`lib/server/*`, `proxy.ts`) usa `SERVER_API_URL`, porque no puede llamar a una ruta relativa. El paso a paso completo (Neon, Render, R2 y Vercel) está en `DESPLIEGUE.md` del backend.
 
 ## Estructura
 
@@ -144,7 +149,8 @@ El botón (en el menú lateral y en el header de la landing) alterna el tema y l
 ## Cursos
 
 - **Estudiante:** ve el catálogo según la audiencia de cada curso, se inscribe, avanza en el aula (`/aprendizaje/[id]`) marcando lecciones o aprobando sus cuestionarios, y sigue su progreso en **Mi aprendizaje**. Desde el panel puede pedir el rol de docente.
-- **Docente:** crea cursos en borrador, les pone una portada (pestaña Información; sin portada se muestran las iniciales, `course-cover.tsx`), los organiza en módulos con tres tipos de contenido (`config/lesson-types.ts`): **lección** (texto, video de YouTube y materiales por enlace), **cuestionario** y **examen escrito**. Elige si la ruta es libre o secuencial, reordena, ve la vista previa tal como la verá el estudiante, agrega co-docentes y publica. Los botones de cada elemento miden 40 px y tienen borde para verse bien.
+- **Docente:** crea cursos en borrador, les pone una portada (pestaña Información; sin portada se muestran las iniciales, `course-cover.tsx`), los organiza en módulos con tres tipos de contenido (`config/lesson-types.ts`): **lección** (texto, video de YouTube, materiales PDF y videos subidos, y enlaces), **cuestionario** y **examen escrito**. Elige si la ruta es libre o secuencial, reordena, ve la vista previa tal como la verá el estudiante, agrega co-docentes y publica. Los botones de cada elemento miden 40 px y tienen borde para verse bien.
 - **Cuestionarios:** son un elemento propio del módulo. Al crearlo se abre el editor de preguntas (opción única, múltiple o verdadero/falso) y se ven los resultados (`quiz-editor.tsx`). Un cuestionario sin preguntas se marca en el editor y no deja publicar. En el aula, el estudiante lo responde y recibe la nota al instante (`lesson-quiz.tsx`); al aprobar, se completa solo.
-- **Exámenes escritos:** el docente escribe las instrucciones y decide si los archivos son obligatorios u opcionales. En el aula (`written-exam.tsx`) el estudiante escribe su respuesta y adjunta hasta 5 archivos PDF o Word; ve si está en revisión, aprobada o desaprobada y el comentario del docente, y puede volver a entregar si se desaprobó. El docente revisa en **Entregas** (`/docente/cursos/[id]/entregas`): lee la respuesta, descarga los archivos (`apiDownload`, con la sesión) y aprueba o desaprueba con un comentario.
+- **Exámenes escritos:** el docente escribe las instrucciones y decide si los archivos son obligatorios u opcionales. En el aula (`written-exam.tsx`) el estudiante escribe su respuesta y adjunta hasta 5 archivos PDF o Word; ve si está en revisión, aprobada o desaprobada y el comentario del docente, y puede volver a entregar si se desaprobó. El docente revisa en **Entregas** (`/docente/cursos/[id]/entregas`): lee la respuesta, descarga los archivos (pide una URL firmada con la sesión y la descarga; igual en local y con R2) y aprueba o desaprueba con un comentario.
+- **Materiales PDF y videos:** al editar una lección (`lesson-files-manager.tsx`) el docente sube PDF y videos MP4/WebM con barra de progreso; el archivo va directo al almacenamiento (Cloudflare R2 en producción) con una URL firmada y luego se confirma (`lesson-files.service.ts`). Una lección nueva queda abierta para subirle archivos enseguida. En el aula se ven sin salir de NovaClass: el video con el reproductor del navegador (`lesson-video.tsx`, pide la URL al dar play y la renueva si vence) y el PDF en el visor del navegador (`pdf-viewer.tsx`). Si el navegador no trae visor de PDF (muchos celulares Android), se usa **pdf.js** (`pdf-canvas-viewer.tsx`), que se descarga solo en ese caso y dibuja cada página al acercarse a la vista.
 - **Administrador:** aprueba o rechaza solicitudes de docente y puede editar o borrar cualquier curso.

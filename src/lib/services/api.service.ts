@@ -65,16 +65,3 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, retry 
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
 }
-
-/** Descarga un archivo protegido (con la sesión y la misma renovación automática). */
-export async function apiDownload(path: string, retry = true): Promise<Blob> {
-    let response: Response;
-    try {
-        response = await fetch(`${API_URL}${API_PREFIX}${path}`, { credentials: "include" });
-    } catch {
-        throw new ApiError(0, "SIN_CONEXION", "No hay conexión con el servidor. Intenta de nuevo.");
-    }
-    if (response.status === 401 && retry && (await refreshSession())) return apiDownload(path, false);
-    if (!response.ok) throw await toApiError(response);
-    return response.blob();
-}
