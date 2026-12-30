@@ -9,7 +9,7 @@ export const PLATFORM_CONFIG_TAG = "platform-config";
 /**
  * Apariencia de la plataforma (color), en caché para todas las páginas.
  * Se invalida al guardar desde Mi perfil del administrador (`refreshPlatformConfig`).
- * Si el backend no responde se usan los valores de fábrica por poco tiempo.
+ * Si el backend no responde se usan los valores de fábrica y se vuelve a intentar al minuto.
  */
 export async function getPlatformConfig(): Promise<PlatformConfig> {
     "use cache";
@@ -20,7 +20,10 @@ export async function getPlatformConfig(): Promise<PlatformConfig> {
         cacheLife("hours");
         return (await response.json()) as PlatformConfig;
     } catch {
-        cacheLife("seconds");
+        // Sin backend (por ejemplo, durante el build en Vercel) se usan los valores de fábrica.
+        // "minutes" se revalida al minuto pero sigue siendo prerenderizable; "seconds" convertía
+        // la página en dinámica y rompía el build de /_not-found.
+        cacheLife("minutes");
         return DEFAULT_PLATFORM_CONFIG;
     }
 }
