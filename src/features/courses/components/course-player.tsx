@@ -4,8 +4,9 @@ import { useState, type ReactNode } from "react";
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, ExternalLink, FilePenLine, Lock } from "lucide-react";
 import Button from "@/components/ui/button";
 import { LESSON_TYPES } from "@/config/lesson-types";
-import type { LessonResource } from "@/interfaces/course.interface";
+import type { LessonFile, LessonResource } from "@/interfaces/course.interface";
 import type { LessonType } from "@/types/course.types";
+import { LessonPdfs, LessonVideos } from "./lesson-files";
 import YoutubeEmbed from "./youtube-embed";
 
 /** Lo mínimo que necesita el reproductor; sirve para la vista previa y para el aula. */
@@ -17,6 +18,8 @@ export interface PlayerLesson {
     video_youtube_id: string | null;
     duracion_minutos: number | null;
     recursos: LessonResource[];
+    /** Materiales PDF y videos subidos (se ven dentro de la plataforma). */
+    archivos?: LessonFile[];
     completada?: boolean;
     bloqueada?: boolean;
     tiene_cuestionario?: boolean;
@@ -168,6 +171,7 @@ export default function CoursePlayer({
                 ) : (
                     <>
                         {current.video_youtube_id && <YoutubeEmbed videoId={current.video_youtube_id} title={current.titulo} />}
+                        {current.archivos && <LessonVideos key={`v-${current.id}`} files={current.archivos} />}
 
                         {current.contenido.trim() && (
                             <div className="p-5 sm:p-8 rounded-2xl bg-surface shadow-card border border-border">
@@ -180,9 +184,11 @@ export default function CoursePlayer({
                             </div>
                         )}
 
+                        {current.archivos && <LessonPdfs key={`p-${current.id}`} files={current.archivos} />}
+
                         {current.recursos.length > 0 && (
                             <section className="p-5 sm:p-6 rounded-2xl bg-surface shadow-card border border-border">
-                                <h3 className="text-[18px] font-semibold text-foreground">Materiales</h3>
+                                <h3 className="text-[18px] font-semibold text-foreground">Enlaces</h3>
                                 <ul className="mt-3 space-y-2">
                                     {current.recursos.map((resource) => (
                                         <li key={resource.id}>

@@ -1,4 +1,4 @@
-import type { CatalogCourse, LessonResource } from "@/interfaces/course.interface";
+import type { CatalogCourse, LessonFile, LessonResource } from "@/interfaces/course.interface";
 import type { LessonType, RouteMode, SubmissionStatus } from "@/types/course.types";
 
 /** Avance del estudiante en un curso (`ProgresoCurso`). */
@@ -50,6 +50,7 @@ export interface ClassroomLesson {
     contenido: string;
     video_youtube_id: string | null;
     recursos: LessonResource[];
+    archivos: LessonFile[];
     adjuntos_obligatorios: boolean;
     entrega: StudentSubmission | null;
 }

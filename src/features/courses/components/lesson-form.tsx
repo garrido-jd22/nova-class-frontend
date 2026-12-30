@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Link2, Plus, Trash2 } from "lucide-react";
 import Button from "@/components/ui/button";
 import FormField from "@/components/ui/form-field";
@@ -16,6 +17,8 @@ interface LessonFormProps {
     type: LessonType;
     onSave: (payload: LessonPayload) => Promise<boolean>;
     onCancel: () => void;
+    /** Materiales PDF y videos: solo existen cuando la lección ya está guardada. */
+    filesSlot?: ReactNode;
 }
 
 const SUBMIT_LABELS: Record<LessonType, { create: string; save: string; title: string }> = {
@@ -25,11 +28,11 @@ const SUBMIT_LABELS: Record<LessonType, { create: string; save: string; title: s
 };
 
 /**
- * Datos de un elemento del contenido. Lección: texto, video de YouTube y materiales.
+ * Datos de un elemento del contenido. Lección: texto, video de YouTube, PDF y videos subidos y enlaces.
  * Cuestionario: título y duración (las preguntas se editan aparte). Examen escrito: instrucciones
  * y si los archivos son obligatorios.
  */
-export default function LessonForm({ lesson, type, onSave, onCancel }: LessonFormProps) {
+export default function LessonForm({ lesson, type, onSave, onCancel, filesSlot }: LessonFormProps) {
     const form = useLessonForm(lesson, type, onSave);
     const labels = SUBMIT_LABELS[type];
     const isLesson = type === "leccion";
@@ -117,11 +120,18 @@ export default function LessonForm({ lesson, type, onSave, onCancel }: LessonFor
                 </>
             )}
 
+            {isLesson &&
+                (filesSlot ?? (
+                    <p className="p-3 rounded-2xl border border-dashed border-border text-[13.5px] text-muted">
+                        Al agregar la lección podrás subir aquí sus materiales PDF y videos.
+                    </p>
+                ))}
+
             {isLesson && (
             <fieldset className="space-y-3">
-                <legend className="text-[14px] font-medium text-foreground">Materiales de la lección</legend>
+                <legend className="text-[14px] font-medium text-foreground">Enlaces de apoyo</legend>
                 <p className="text-[13px] text-muted -mt-1">
-                    Enlaces a documentos, presentaciones o lecturas (Drive, OneDrive, sitios web…).
+                    Enlaces a documentos, presentaciones o lecturas externas (Drive, OneDrive, sitios web…).
                 </p>
                 {form.recursos.map((row, index) => (
                     <div key={row.key} className="p-3 rounded-2xl border border-border space-y-2">
@@ -165,7 +175,7 @@ export default function LessonForm({ lesson, type, onSave, onCancel }: LessonFor
                 ))}
                 {form.recursos.length < MAX_RESOURCES && (
                     <Button variant="secondary" size="sm" onClick={form.addResource}>
-                        <Plus aria-hidden="true" className="w-4 h-4" /> Agregar material
+                        <Plus aria-hidden="true" className="w-4 h-4" /> Agregar enlace
                     </Button>
                 )}
             </fieldset>

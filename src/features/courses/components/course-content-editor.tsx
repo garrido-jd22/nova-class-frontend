@@ -27,13 +27,16 @@ import ModuleForm from "./module-form";
 // su código se descarga aparte, y se adelanta cuando la persona se acerca a un módulo.
 const loadLessonForm = () => import("./lesson-form");
 const loadQuizEditor = () => import("./quiz-editor");
+const loadFilesManager = () => import("./lesson-files-manager");
 const DialogSkeleton = () => <div className="h-72 rounded-2xl bg-surface-muted animate-pulse" />;
 const LessonForm = dynamic(loadLessonForm, { loading: DialogSkeleton });
 const QuizEditor = dynamic(loadQuizEditor, { loading: DialogSkeleton });
+const LessonFilesManager = dynamic(loadFilesManager, { loading: () => <div className="h-24 rounded-2xl bg-surface-muted animate-pulse" /> });
 
 function preloadEditors() {
     void loadLessonForm();
     void loadQuizEditor();
+    void loadFilesManager();
 }
 
 type Run = (action: () => Promise<CourseDetail>, successMessage?: string) => Promise<boolean>;
@@ -70,6 +73,11 @@ export default function CourseContentEditor({ course, busy, actionError, run }: 
     const [lessonTarget, setLessonTarget] = useState<LessonTarget | null>(null);
     const [quizLesson, setQuizLesson] = useState<Lesson | null>(null);
     const id = course.id;
+    // Los archivos cambian mientras la ventana sigue abierta: se leen del curso actualizado.
+    const editingId = lessonTarget?.lesson?.id;
+    const editingFiles = editingId
+        ? (course.modulos.flatMap((module) => module.lecciones).find((lesson) => lesson.id === editingId)?.archivos ?? [])
+        : [];
 
     return (
         <div className="space-y-4">
@@ -137,6 +145,11 @@ export default function CourseContentEditor({ course, busy, actionError, run }: 
                         lesson={lessonTarget.lesson}
                         type={lessonTarget.type}
                         onCancel={() => setLessonTarget(null)}
+                        filesSlot={
+                            editingId ? (
+                                <LessonFilesManager courseId={id} lessonId={editingId} files={editingFiles} run={run} />
+                            ) : undefined
+                        }
                         onSave={async (payload) => {
                             const { lesson, module, type } = lessonTarget;
                             let created: Lesson | undefined;
@@ -152,7 +165,8 @@ export default function CourseContentEditor({ course, busy, actionError, run }: 
                                 },
                                 lesson ? "Cambios guardados." : LESSON_TYPES[type].added,
                             );
-                            if (ok) setLessonTarget(null);
+                            // Una lección nueva queda abierta para subirle enseguida sus PDF y videos.
+                            if (ok) setLessonTarget(created && type === "leccion" ? { module, lesson: created, type } : null);
                             // Un cuestionario nuevo abre enseguida el editor de preguntas.
                             if (ok && created && type === "cuestionario") setQuizLesson(created);
                             return ok;

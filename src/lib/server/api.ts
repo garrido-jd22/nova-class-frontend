@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { API_PREFIX, API_URL } from "@/config/api";
+import { API_PREFIX, SERVER_API_URL } from "@/config/api";
 import { ACCESS_COOKIE } from "@/config/session";
 import { ApiError, toApiError } from "@/lib/services/api.service";
 
@@ -15,7 +15,7 @@ export type ServerResult<T> = { data: T; error: null } | { data: null; error: Ap
 export async function serverGet<T>(path: string, fallbackError: string): Promise<ServerResult<T>> {
     const token = (await cookies()).get(ACCESS_COOKIE)?.value;
     try {
-        const response = await fetch(`${API_URL}${API_PREFIX}${path}`, {
+        const response = await fetch(`${SERVER_API_URL}${API_PREFIX}${path}`, {
             headers: token ? { Cookie: `${ACCESS_COOKIE}=${token}` } : undefined,
             cache: "no-store",
         });

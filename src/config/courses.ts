@@ -36,6 +36,17 @@ export const COURSE_ROLE_LABELS: Record<CourseRole, string> = {
 /** Máximo de materiales por lección (igual que el backend). */
 export const MAX_RESOURCES = 20;
 
+/**
+ * Materiales PDF y videos subidos a la lección (iguales que el backend:
+ * MEGAS_MAXIMOS_MATERIAL y MEGAS_MAXIMOS_VIDEO). El backend vuelve a validar todo.
+ */
+export const LESSON_FILE_RULES = {
+    material: { label: "PDF", maxMb: 25, accept: "application/pdf,.pdf", mimes: ["application/pdf"] },
+    video: { label: "video MP4 o WebM", maxMb: 500, accept: "video/mp4,video/webm,.mp4,.webm", mimes: ["video/mp4", "video/webm"] },
+} as const;
+
+export const MAX_LESSON_FILES = 15;
+
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
     opcion_unica: "Opción única",
     opcion_multiple: "Opción múltiple",
